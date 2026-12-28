@@ -1,0 +1,10 @@
+Component,ESP32 GPIO,Signal,Direction,Voltage,Notes
+Capacitive soil moisture AO,GPIO34,SOIL_AO,Input analog,0-3.3V,ADC1_CH6 input-only pin WiFi-safe
+LDR divider tap,GPIO35,LDR_AO,Input analog,0-3.3V,ADC1_CH7 input-only pin WiFi-safe
+DHT22 DATA,GPIO4,DHT_DATA,Bidirectional digital,3.3V,10k pull-up to 3V3
+SSD1306 SCL,GPIO22,OLED_SCL,I2C clock,3.3V,Default I2C pins
+SSD1306 SDA,GPIO21,OLED_SDA,I2C data,3.3V,Default I2C pins address 0x3C
+Relay driver,Q1 gate via R5 from GPIO26,RELAY_DRV,Output digital,3.3V logic,5V coil powered externally
+Pump status LED (red),GPIO26 via R1 220R,LED1,Output,3.3V,LED on when pump energised
+WiFi status LED (green),GPIO25 via R2 220R,STATUS_LED,Output,3.3V,Solid=WiFi up blink=down
+Wake button,GPIO33,WAKE_BTN,Input digital,RTC capable,INPUT_PULLUP ext0 deep-sleep wake

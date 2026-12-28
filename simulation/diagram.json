@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "author": "Mogali Shyam",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-v1",
+      "id": "esp32",
+      "top": -16.8,
+      "left": 100.8,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-dht22",
+      "id": "dht1",
+      "top": 38.4,
+      "left": 422.4,
+      "attrs": { "temperature": "29.4", "humidity": "65.8" }
+    },
+    {
+      "type": "wokwi-ssd1306",
+      "id": "oled1",
+      "top": -57.6,
+      "left": 489.6,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "potSoil",
+      "top": 206.4,
+      "left": 345.6,
+      "rotate": 90,
+      "attrs": { "value": "180" }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "potLight",
+      "top": 206.4,
+      "left": 442.2,
+      "rotate": 90,
+      "attrs": { "value": "120" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn1",
+      "top": 278.4,
+      "left": 201.6,
+      "attrs": { "color": "red", "label": "Wake / Sleep" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "pumpLed",
+      "top": 96,
+      "left": 297.6,
+      "attrs": { "color": "red", "label": "PUMP (via relay driver)" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "statusLed",
+      "top": 153.6,
+      "left": 297.6,
+      "attrs": { "color": "green", "label": "STATUS" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rPump",
+      "top": 86.4,
+      "left": 259.2,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rStatus",
+      "top": 144,
+      "left": 259.2,
+      "attrs": { "value": "220" }
+    }
+  ],
+  "connections": [
+    ["esp32:3V3", "dht1:VCC", "red", ["h0"]],
+    ["esp32:GND.1", "dht1:GND", "black", ["v0"]],
+    ["esp32:GPIO4", "dht1:SDA", "green", ["h0"]],
+    ["esp32:3V3", "oled1:VCC", "red", ["h0"]],
+    ["esp32:GND.2", "oled1:GND", "black", ["v0"]],
+    ["esp32:GPIO22", "oled1:SCL", "blue", ["h0"]],
+    ["esp32:GPIO21", "oled1:SDA", "blue", ["h0"]],
+    ["esp32:3V3", "potSoil:VCC", "red", ["h0"]],
+    ["esp32:GND.1", "potSoil:GND", "black", ["v0"]],
+    ["esp32:GPIO34", "potSoil:SIG", "orange", ["h0"]],
+    ["esp32:3V3", "potLight:VCC", "red", ["h0"]],
+    ["esp32:GND.2", "potLight:GND", "black", ["v0"]],
+    ["esp32:GPIO35", "potLight:SIG", "yellow", ["h0"]],
+    ["esp32:GPIO26", "rPump:1", "red", ["h0"]],
+    ["rPump:2", "pumpLed:A", "red", ["h0"]],
+    ["pumpLed:C", "esp32:GND.1", "black", ["v0"]],
+    ["esp32:GPIO25", "rStatus:1", "green", ["h0"]],
+    ["rStatus:2", "statusLed:A", "green", ["h0"]],
+    ["statusLed:C", "esp32:GND.2", "black", ["v0"]],
+    ["esp32:GPIO33", "btn1:1.a", "purple", ["h0"]],
+    ["btn1:1.b", "esp32:GND.1", "black", ["v0"]],
+    ["btn1:2.b", "btn1:1.b", "black", ["h0"]]
+  ],
+  "dependencies": {}
+}

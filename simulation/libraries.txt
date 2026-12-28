@@ -1,0 +1,14 @@
+AgroSense ESP32 - libraries used by firmware (PlatformIO lib_deps)
+====================================================================
+adafruit/DHT sensor library@^1.4.6      (DHT22 driver)
+adafruit/Adafruit SSD1306@^2.5.13       (SSD1306 OLED driver)
+adafruit/Adafruit GFX Library@^1.11.11  (graphics primitives)
+knolleary/PubSubClient@^2.8.0           (MQTT client)
+bblanchon/ArduinoJson@^7.0.0            (MQTT JSON payloads)
+
+Built into the Arduino-ESP32 framework (no extra dependency):
+WiFi, ArduinoOTA, Wire, Preferences-capable NVS, FreeRTOS, esp_sleep.
+
+Wokwi note: the VS Code Wokwi extension resolves these from the PlatformIO
+build inside firmware.bin; no separate library installation is needed in
+the simulator itself.

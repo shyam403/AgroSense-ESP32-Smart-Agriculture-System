@@ -1,0 +1,10 @@
+# AgroSense ESP32 - Wokwi simulation configuration
+# A prebuilt firmware.bin (compiled with PlatformIO env:esp32dev) is included
+# in this folder so the simulation runs immediately. To rebuild it yourself:
+#   cd ../firmware && pio run
+#   cp .pio/build/esp32dev/firmware.bin ../simulation/firmware.bin
+# Then open this folder (simulation/) in VS Code with the Wokwi extension,
+# or upload diagram.json + wokwi.toml + firmware.bin at wokwi.com.
+[wokwi]
+version = 1
+firmware = "firmware.bin"

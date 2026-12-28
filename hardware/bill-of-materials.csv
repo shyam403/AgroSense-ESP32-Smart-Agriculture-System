@@ -1,0 +1,24 @@
+RefDesignator,Component,Description,Quantity,Notes
+U1,ESP32-WROOM-32 module / DevKit V1 footprint,Main controller with WiFi,1,Pin-compatible with firmware GPIO map
+U2,SSD1306 OLED module 128x64 I2C,0.96 inch display 4-pin (VCC/GND/SCL/SDA),1,Address 0x3C
+S1,Capacitive soil moisture sensor v1.2,Analog output 0-3.3V capable types preferred,1,Power from 3V3 pin to stay within ADC range
+S2,DHT22 (AM2302),Digital temperature/humidity sensor,1,10k pull-up on data line to 3V3
+S3,LDR + 10k divider,Light sensor GL5528 or module with AO,1,Divider designed for 3.3V rail
+Q1,2N7000 or S8050 relay driver,Low-side transistor driving relay coil,1,With base resistor 1k and flyback diode
+D1,1N4007 / SS14 flyback diode,Across relay coil (cathode to +V coil),1,Clamps inductive spike
+K1,Relay module 5V (Songle SRD-05VDC),SPDT contacts rated for pump supply,1,ACTIVE-LOW modules common - see schematic spec
+LED1,Red LED 5mm,Pump status indicator (simulated pump in Wokwi),1,With 220 ohm series resistor R1
+LED2,Green LED 5mm,WiFi/status indicator,1,With 220 ohm series resistor R2
+R1,R2,220 ohm 0.25W,LED current limiting,2,From GPIO26/GPIO25 through LED to GND
+R3,10k ohm 0.25W,DHT22 data pull-up,1,To 3V3
+R4,10k ohm 0.25W,LDR divider lower leg,1,AO node to GPIO35
+R5,1k ohm 0.25W,Relay driver base/gate resistor,1,From GPIO26
+SW1,Push button tactile 6x6mm,Wake/sleep button GPIO33 to GND,1,INPUT_PULLUP in firmware
+J1,5.5x2.1mm DC jack or USB-C,Main 5V input,1,Fused input recommended
+F1,PTC resettable fuse 5V 1A,Input protection,1,Optional but recommended
+U3,AMS1117-3.3 or AP2112 LDO,5V to 3.3V regulation for sensors,1,Only if feeding from raw 5V rail; DevKit onboard reg alternative
+C1,100uF electrolytic + 100nF ceramic,Decoupling at relay coil supply,2,Reduces relay noise spikes
+TB1,Screw terminal 2P,Pump power output (COM/NO),1,Never connect pump to logic pins
+TB2,Screw terminal 2P,External pump supply input,1,See safety notes in schematic specification
+PCB1,Custom PCB 2-layer FR-4,Approx 100x70mm (final size in KiCad),1,Design specification provided; Gerbers NOT generated in this repo revision
+ENC1,3D-printed enclosure PETG/ASA,Parametric OpenSCAD design in hardware/enclosure,1,NOT waterproof-tested - see dimensions.md

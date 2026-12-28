@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AgroSense ESP32 smart agriculture monitoring dashboard">
+  <title>AgroSense ESP32 — Smart Agriculture Dashboard</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🌱</span>
+      <div>
+        <h1>AgroSense <span>ESP32</span></h1>
+        <p>Intelligent irrigation &amp; crop monitoring</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="connPill" class="pill pill-demo" role="status">DEMO — simulated data</span>
+      <span id="sourceLabel" class="source-label">Source: built-in simulator (not a real device)</span>
+      <button id="themeToggle" class="btn btn-ghost" type="button" aria-label="Toggle dark theme">🌙 Theme</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Connection / source control -->
+    <section class="panel" aria-labelledby="connHeading">
+      <h2 id="connHeading">Connection</h2>
+      <div class="conn-grid">
+        <label>Mode
+          <select id="sourceMode">
+            <option value="demo" selected>Demo (simulated data)</option>
+            <option value="live">Live MQTT (WebSocket broker)</option>
+          </select>
+        </label>
+        <label>Broker URL (live only)
+          <input id="brokerUrl" type="text" value="wss://broker.hivemq.com:8884/mqtt" autocomplete="off">
+        </label>
+        <label>Telemetry topic
+          <input id="telemetryTopic" type="text" value="agrosense/agrosense-esp32/telemetry" autocomplete="off">
+        </label>
+        <label>Command topic
+          <input id="commandTopic" type="text" value="agrosense/agrosense-esp32/command" autocomplete="off">
+        </label>
+      </div>
+      <div class="row">
+        <button id="connectBtn" class="btn btn-primary" type="button" disabled>Connect</button>
+        <button id="disconnectBtn" class="btn" type="button" disabled>Disconnect</button>
+        <span id="mqttState" class="muted">Demo mode — no broker connection.</span>
+      </div>
+      <p class="hint">Live mode needs a broker reachable over WebSocket (e.g. HiveMQ public
+      <code>wss://broker.hivemq.com:8884/mqtt</code>) and the ESP32 publishing to the topics above.
+      Demo data is generated in your browser and is clearly labelled everywhere.</p>
+    </section>
+
+    <!-- Sensor cards -->
+    <section class="cards" aria-label="Sensor readings">
+      <article class="card">
+        <h3>💧 Soil Moisture</h3>
+        <p class="big"><span id="soilVal">–</span><small>%</small></p>
+        <div class="meter"><div id="soilMeter" class="meter-fill"></div></div>
+        <p class="muted" id="soilHint">Waiting for data…</p>
+      </article>
+      <article class="card">
+        <h3>🌡️ Temperature</h3>
+        <p class="big"><span id="tempVal">–</span><small>°C</small></p>
+        <p class="muted" id="tempHint">Air temperature (DHT22)</p>
+      </article>
+      <article class="card">
+        <h3>💨 Humidity</h3>
+        <p class="big"><span id="humVal">–</span><small>%RH</small></p>
+        <p class="muted">Relative air humidity (DHT22)</p>
+      </article>
+      <article class="card">
+        <h3>☀️ Light Intensity</h3>
+        <p class="big"><span id="lightVal">–</span><small>%</small></p>
+        <div class="meter"><div id="lightMeter" class="meter-fill sun"></div></div>
+        <p class="muted">100 % = bright daylight (LDR)</p>
+      </article>
+      <article class="card">
+        <h3>🚰 Pump</h3>
+        <p class="big"><span id="pumpVal">–</span></p>
+        <p class="muted" id="pumpHint">Relay output state</p>
+      </article>
+      <article class="card">
+        <h3>📡 Link &amp; Device</h3>
+        <p class="row-line"><span>Status</span><strong id="wifiVal">–</strong></p>
+        <p class="row-line"><span>MQTT</span><strong id="mqttVal">–</strong></p>
+        <p class="row-line"><span>Uptime</span><strong id="uptimeVal">–</strong></p>
+        <p class="row-line"><span>Firmware</span><strong id="fwVal">–</strong></p>
+        <p class="row-line"><span>Device</span><strong id="deviceVal">agrosense-esp32</strong></p>
+      </article>
+    </section>
+
+    <!-- Controls -->
+    <section class="panel" aria-labelledby="controlsHeading">
+      <h2 id="controlsHeading">Irrigation Controls</h2>
+      <div class="controls-grid">
+        <fieldset>
+          <legend>Mode</legend>
+          <div class="row">
+            <button id="modeAutoBtn" class="btn btn-primary" type="button">AUTO</button>
+            <button id="modeManualBtn" class="btn" type="button">MANUAL</button>
+          </div>
+          <p class="muted">Current mode: <strong id="modeVal">–</strong></p>
+        </fieldset>
+        <fieldset>
+          <legend>Pump (manual)</legend>
+          <div class="row">
+            <button id="pumpOnBtn" class="btn btn-danger" type="button">Pump ON</button>
+            <button id="pumpOffBtn" class="btn" type="button">Pump OFF</button>
+          </div>
+          <p class="muted">Safety timeout: firmware stops the pump after 60 s regardless.</p>
+        </fieldset>
+        <fieldset>
+          <legend>Soil threshold</legend>
+          <label class="slider-label">Start watering below
+            <input id="thresholdRange" type="range" min="5" max="80" value="35">
+            <strong><span id="thresholdVal">35</span>%</strong>
+          </label>
+          <div class="row">
+            <button id="thresholdApply" class="btn btn-primary" type="button">Apply threshold</button>
+            <span id="thresholdMsg" class="muted" role="status"></span>
+          </div>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="panel" aria-labelledby="chartsHeading">
+      <h2 id="chartsHeading">Live Charts</h2>
+      <div class="chart-wrap"><canvas id="mainChart" aria-label="Live sensor chart"></canvas></div>
+      <div class="chart-wrap small"><canvas id="pumpChart" aria-label="Pump state chart"></canvas></div>
+    </section>
+
+    <!-- History + log -->
+    <section class="two-col">
+      <div class="panel">
+        <h2>Recent Readings</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Time</th><th>Soil %</th><th>Temp °C</th><th>Hum %</th><th>Light %</th><th>Pump</th></tr></thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Event Log</h2>
+        <ol id="eventLog" class="event-log" aria-live="polite"></ol>
+        <button id="clearLogBtn" class="btn btn-ghost" type="button">Clear log</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>AgroSense ESP32 · Mogali Shyam · <a href="https://github.com/shyam403">github.com/shyam403</a> ·
+    Demo telemetry is simulated in-browser and never presented as live hardware data.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mqtt@5.5.0/dist/mqtt.min.js"></script>
+  <script src="js/mock-data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/mqtt-client.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
